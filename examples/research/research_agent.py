@@ -1,6 +1,7 @@
 import os
 from typing import Literal
 
+from langchain_core.messages import HumanMessage
 from tavily import TavilyClient
 
 
@@ -165,3 +166,15 @@ agent = create_deep_agent(
     research_instructions,
     subagents=[critique_sub_agent, research_sub_agent],
 ).with_config({"recursion_limit": 1000})
+
+state = {"messages": [HumanMessage(content="What is the latest news on AI?")]}
+final_state = None
+for chunk in agent.stream(state, {"recursion_limit": 1000}):
+    final_state = chunk
+
+if final_state:
+    messages = final_state.get("messages", [])
+    print("Final messages:")
+    print(messages)
+else:
+    print("Agent did not return a final state.")
