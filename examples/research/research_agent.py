@@ -168,6 +168,13 @@ agent = create_deep_agent(
 ).with_config({"recursion_limit": 1000})
 
 state = {"messages": [HumanMessage(content="What is the latest news on AI?")]}
-result = agent.invoke(state)
-messages = result.get("messages", [])
-print(messages)
+final_state = None
+for chunk in agent.stream(state, {"recursion_limit": 1000}):
+    final_state = chunk
+
+if final_state:
+    messages = final_state.get("messages", [])
+    print("Final messages:")
+    print(messages)
+else:
+    print("Agent did not return a final state.")
