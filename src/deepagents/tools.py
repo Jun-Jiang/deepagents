@@ -77,13 +77,13 @@ def read_file(
     return "\n".join(result_lines)
 
 
+@tool(description="Write to a file.")
 def write_file(
     file_path: str,
     content: str,
     state: Annotated[DeepAgentState, InjectedState],
     tool_call_id: Annotated[str, InjectedToolCallId],
 ) -> Command:
-    """Write to a file."""
     files = state.get("files", {})
     files[file_path] = content
     return Command(
